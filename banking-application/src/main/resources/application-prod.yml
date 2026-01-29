@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://<host>:5432/bankdb
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
