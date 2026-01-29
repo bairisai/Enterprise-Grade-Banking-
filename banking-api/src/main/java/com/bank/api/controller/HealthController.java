@@ -1,12 +1,23 @@
 package com.bank.api.controller;
 
+import com.bank.service.HealthService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+
 public class HealthController {
+
+
+    private final HealthService healthService;
+
+    public HealthController(HealthService healthService) {
+        this.healthService = healthService;
+    }
+
+
     @GetMapping("/health-check")
     public String healthCheck() {
-        return "Banking backend is UP";
+        return healthService.getStatus();
     }
 }
