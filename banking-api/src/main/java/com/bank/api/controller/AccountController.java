@@ -7,10 +7,7 @@ import com.bank.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -30,5 +27,19 @@ public class AccountController {
         response.setBalance(account.getBalance());
         response.setStatus(account.getStatus());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{accountNumber}")
+    public ResponseEntity<AccountResponse> getAccount(@PathVariable String accountNumber) {
+        Account account = accountService.getByAccountNumber(accountNumber);
+
+        AccountResponse response = new AccountResponse();
+
+        response.setId(account.getId());
+        response.setAccountNumber(account.getAccountNumber());
+        response.setBalance(account.getBalance());
+        response.setStatus(account.getStatus());
+
+        return ResponseEntity.ok(response);
     }
 }

@@ -17,10 +17,19 @@ public class AccountServiceImpl implements AccountService{
 
     @Override
     public Account createAccount(String accountNumber, BigDecimal balance) {
+        if (accountRepository.findByAccountNumber(accountNumber).isPresent()) {
+            throw new IllegalStateException("Account already exists");
+        }
         Account account = new Account();
         account.setAccountNumber(accountNumber);
         account.setBalance(balance);
         account.setStatus("ACTIVE");
         return accountRepository.save(account);
+    }
+
+    @Override
+    public Account getByAccountNumber(String accountNumber) {
+        return accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new IllegalStateException("Account not found"));
     }
 }
