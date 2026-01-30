@@ -1,9 +1,8 @@
 package com.bank.repository.entity;
 
 import com.bank.common.entity.BaseEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import com.bank.common.enums.AccountStatus;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,5 +21,6 @@ public class Account extends BaseEntity {
     private BigDecimal balance;
 
     @Column(nullable = false)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private AccountStatus status;
 }

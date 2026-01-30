@@ -5,10 +5,12 @@ import com.bank.api.dto.CreateAccountRequest;
 import com.bank.repository.entity.Account;
 import com.bank.service.AccountService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/accounts")
 public class AccountController {
@@ -19,8 +21,8 @@ public class AccountController {
     }
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(@Valid @RequestBody CreateAccountRequest request) {
+        log.info("Received create account request");
         Account account = accountService.createAccount(request.getAccountNumber(), request.getInitialBalance());
-
         AccountResponse response = new AccountResponse();
         response.setId(account.getId());
         response.setAccountNumber(account.getAccountNumber());
