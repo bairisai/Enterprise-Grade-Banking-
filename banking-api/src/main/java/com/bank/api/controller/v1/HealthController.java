@@ -1,4 +1,4 @@
-package com.bank.api.controller;
+package com.bank.api.controller.v1;
 
 import com.bank.service.HealthService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +16,7 @@ public class HealthController {
     }
 
 
-    @GetMapping("/health-check")
+    @GetMapping("/api/v1/health-check")
     public String healthCheck() {
         return healthService.getStatus();
     }

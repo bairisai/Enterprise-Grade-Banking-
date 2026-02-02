@@ -5,15 +5,17 @@ import com.bank.repository.entity.Account;
 import com.bank.repository.repository.AccountRepository;
 import com.bank.service.exception.AccountAlreadyExistsException;
 import com.bank.service.exception.AccountNotFoundException;
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
 @Slf4j
 @Service
-@Transactional
+
 public class AccountServiceImpl implements AccountService{
 
     private final AccountRepository accountRepository;
@@ -23,6 +25,7 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
+    @Transactional
     public Account createAccount(String accountNumber, BigDecimal balance) {
         if (accountRepository.findByAccountNumber(accountNumber).isPresent()) {
             throw new AccountAlreadyExistsException("Account already exists");
@@ -38,8 +41,16 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Account getByAccountNumber(String accountNumber) {
         return accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException("Account not found"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Account> getAllAccounts(Pageable pageable) {
+        log.info("Fetching Accounts page={}, size={}",pageable.getPageNumber(), pageable.getPageSize());
+        return accountRepository.findAll(pageable);
     }
 }
