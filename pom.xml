@@ -36,6 +36,7 @@
         <module>banking-service</module>
         <module>banking-api</module>
         <module>banking-application</module>
+        <module>banking-payments</module>
     </modules>
 
 </project>
