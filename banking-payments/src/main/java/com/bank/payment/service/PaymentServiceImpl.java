@@ -3,6 +3,8 @@ package com.bank.payment.service;
 import com.bank.common.enums.PaymentStatus;
 import com.bank.payment.entity.Payment;
 import com.bank.payment.repository.PaymentRepository;
+import com.bank.repository.entity.Account;
+import com.bank.repository.repository.AccountRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,8 +18,11 @@ import java.util.UUID;
 public class PaymentServiceImpl implements PaymentService{
     private final PaymentRepository paymentRepository;
 
-    public PaymentServiceImpl(PaymentRepository paymentRepository) {
+    private final AccountRepository accountRepository;
+
+    public PaymentServiceImpl(PaymentRepository paymentRepository, AccountRepository accountRepository) {
         this.paymentRepository = paymentRepository;
+        this.accountRepository = accountRepository;
     }
 
     @Override
@@ -32,6 +37,20 @@ public class PaymentServiceImpl implements PaymentService{
             log.warn("Duplicate payment request detected. Returning existing payment. externalRef = {}", externalReference);
             return existingPayment.get();
         }
+
+        Account sender = accountRepository.findById(fromAccountId)
+                .orElseThrow(() -> new IllegalStateException("Sender account not found"));
+
+        Account receiver = accountRepository.findById(toAccountId)
+                .orElseThrow(() -> new IllegalStateException("Receiver account not found"));
+
+        if (sender.getBalance().compareTo(amount) < 0) {
+            throw new IllegalStateException("Insufficient Balance");
+        }
+        sender.setBalance(sender.getBalance().subtract(amount));
+        receiver.setBalance(receiver.getBalance().add(amount));
+        accountRepository.save(sender);
+        accountRepository.save(receiver);
         //Create new payment
         Payment payment = new Payment();
         payment.setExternalReference(externalReference);
@@ -39,7 +58,7 @@ public class PaymentServiceImpl implements PaymentService{
         payment.setToAccountId(toAccountId);
         payment.setAmount(amount);
         payment.setCurrency(currency);
-        payment.setStatus(PaymentStatus.INITIATED);
+        payment.setStatus(PaymentStatus.SETTLED);
 
         Payment savedPayment = paymentRepository.save(payment);
         log.info("Payment created successfully. paymentId= {}, externalRef= {}", savedPayment.getId(), externalReference);

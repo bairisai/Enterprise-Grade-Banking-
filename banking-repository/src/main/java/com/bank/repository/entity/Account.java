@@ -23,4 +23,7 @@ public class Account extends BaseEntity {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private AccountStatus status;
+
+    @Version
+    private Long version;
 }

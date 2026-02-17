@@ -43,6 +43,13 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.bank</groupId>
+            <artifactId>banking-repository</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+
     </dependencies>
 
 
