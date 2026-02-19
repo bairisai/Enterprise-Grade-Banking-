@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
 
         error.put("error",
                 "Account was modified by another transaction. Please retry");
-
+        log.error("Concurrent modification error: ", error);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 }
